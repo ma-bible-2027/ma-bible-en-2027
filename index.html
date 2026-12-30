@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma Bible en 2027</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6f2;
+      color: #24352c;
+    }
+    header {
+      background: #174c38;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 8px; }
+    main {
+      max-width: 760px;
+      margin: 35px auto;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 25px;
+      margin-bottom: 20px;
+      border-radius: 14px;
+      box-shadow: 0 3px 14px #0000000d;
+    }
+    h2 { color: #174c38; }
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      background: #174c38;
+      color: white;
+      border: 0;
+      padding: 13px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 6px 4px 6px 0;
+    }
+    button.secondary { background: #dce9df; color: #174c38; }
+    .hidden { display: none; }
+    .muted { color: #66756b; line-height: 1.6; }
+    footer { text-align: center; padding: 25px; color: #66756b; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ma Bible en 2027</h1>
+    <p>Un chapitre après l'autre, plus près de la Parole.</p>
+  </header>
+
+  <main>
+    <section class="card" id="welcome">
+      <h2>Bienvenue dans ton année avec la Bible !</h2>
+      <p class="muted">
+        Un parcours de lecture biblique sur une année, avec des défis
+        quotidiens, des moments de méditation et un suivi personnel.
+      </p>
+      <h3>Commence ton parcours</h3>
+      <input id="email" type="email" placeholder="Ton adresse e-mail">
+      <input id="password" type="password" placeholder="Ton mot de passe">
+      <button onclick="signup()">Créer mon compte</button>
+      <button class="secondary" onclick="login()">Me connecter</button>
+      <p id="message" class="muted"></p>
+    </section>
+
+    <section class="card hidden" id="dashboard">
+      <h2>Mon espace personnel</h2>
+      <p id="userEmail"></p>
+      <p class="muted">
+        Bienvenue dans ton espace de lecture. Ton parcours commence
+        le 1er janvier 2027.
+      </p>
+      <h3>Ton programme quotidien</h3>
+      <p>4 chapitres à lire chaque jour.</p>
+      <p>Après la lecture : un défi biblique de 20 questions.</p>
+      <p class="muted">
+        Les lectures, les défis et le suivi détaillé seront activés
+        progressivement dans les prochaines étapes.
+      </p>
+      <button onclick="logout()">Se déconnecter</button>
+    </section>
+  </main>
+
+  <footer>Ma Bible en 2027 · Lire, comprendre et mettre en pratique.</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://bghibzuddkwbbgyqddji.supabase.co/rest/v1/";
+    const SUPABASE_KEY = "sb_publishable_kyRzEiP_qweDENWSZE7eaw_3YlRrKSr";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    async function signup() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+
+      const { data, error } = await client.auth.signUp({
+        email: email,
+        password: password
+      });
+
+      message.textContent = error
+        ? error.message
+        : "Inscription enregistrée. Vérifie ton e-mail si une confirmation est demandée.";
+    }
+
+    async function login() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+
+      const { data, error } = await client.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      if (error) {
+        message.textContent = error.message;
+      } else {
+        showDashboard(data.user);
+      }
+    }
+
+    function showDashboard(user) {
+      document.getElementById("welcome").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+      document.getElementById("userEmail").textContent = user.email;
+    }
+
+    async function logout() {
+      await client.auth.signOut();
+      document.getElementById("dashboard").classList.add("hidden");
+      document.getElementById("welcome").classList.remove("hidden");
+    }
+
+    async function checkSession() {
+      const { data } = await client.auth.getSession();
+      if (data.session) showDashboard(data.session.user);
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
